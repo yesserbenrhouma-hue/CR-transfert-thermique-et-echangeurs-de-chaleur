@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TP Transfert Thermique — Échangeurs | INSAT CH 3ème année</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy: #0a1628;
+  --navy-light: #11203a;
+  --navy-mid: #1a2d4d;
+  --orange: #f97316;
+  --orange-light: #fb923c;
+  --red: #ef4444;
+  --red-light: #f87171;
+  --blue: #2563eb;
+  --blue-light: #3b82f6;
+  --cyan: #06b6d4;
+  --teal: #14b8a6;
+  --green: #10b981;
+  --amber: #f59e0b;
+  --purple: #a855f7;
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --border: rgba(255,255,255,0.08);
+  --border-mid: rgba(255,255,255,0.14);
+  --card: rgba(255,255,255,0.04);
+  --card-hover: rgba(255,255,255,0.07);
+  --hot: #ef4444;
+  --cold: #06b6d4;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--navy);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── COVER ── */
+.cover {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3rem 2rem;
+  position: relative;
+  background:
+    radial-gradient(ellipse 70% 50% at 30% 10%, rgba(239,68,68,0.15) 0%, transparent 70%),
+    radial-gradient(ellipse 70% 50% at 70% 90%, rgba(6,182,212,0.18) 0%, transparent 70%),
+    var(--navy);
+}
+
+.cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+
+.institute-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border-mid);
+  border-radius: 100px;
+  padding: 6px 18px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--orange-light);
+  margin-bottom: 2.5rem;
+  background: rgba(249,115,22,0.07);
+  position: relative;
+  z-index: 1;
+}
+
+.cover-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 1rem;
+  background: linear-gradient(135deg, #fff 0%, var(--orange-light) 40%, var(--cyan) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  position: relative;
+  z-index: 1;
+}
+
+.cover-sub {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  max-width: 620px;
+  margin: 0 auto 2.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.cover-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  margin-bottom: 3rem;
+  position: relative;
+  z-index: 1;
+}
+
+.meta-pill {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.meta-pill span { color: var(--text); font-weight: 500; }
+
+.group-section { margin-bottom: 2.5rem; position: relative; z-index: 1; }
+.group-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 0.75rem;
+}
+.members-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+}
+.member-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, rgba(249,115,22,0.12), rgba(6,182,212,0.08));
+  border: 1px solid rgba(249,115,22,0.3);
+  border-radius: 100px;
+  padding: 7px 16px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text);
+}
+.member-chip::before {
+  content: '';
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(45deg, var(--orange), var(--cyan));
+  flex-shrink: 0;
+}
+
+.toc-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 1rem;
+  position: relative;
+  z-index: 1;
+}
+
+.toc-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid var(--border-mid);
+  border-radius: 10px;
+  padding: 10px 22px;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  font-family: 'Inter', sans-serif;
+}
+.toc-btn:hover {
+  background: var(--orange);
+  border-color: var(--orange);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(249,115,22,0.35);
+}
+.toc-btn .tag {
+  background: rgba(255,255,255,0.12);
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 0.7rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+}
+
+/* ── PAGE LAYOUT ── */
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 5rem;
+}
+
+/* ── SECTION HEADER ── */
+.section-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.section-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--orange-light);
+  background: rgba(249,115,22,0.12);
+  border: 1px solid rgba(249,115,22,0.25);
+  border-radius: 6px;
+  padding: 4px 10px;
+  white-space: nowrap;
+  margin-top: 4px;
+}
+.section-title-wrap h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.2;
+}
+.section-title-wrap p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+}
+
+/* ── PARAMS ROW ── */
+.params-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+.param-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  transition: border-color 0.2s;
+}
+.param-card:hover { border-color: var(--border-mid); }
+.pname { font-size: 0.72rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; margin-bottom: 4px; }
+.pval { font-size: 1.1rem; font-weight: 600; color: var(--orange-light); }
+.pval.hot { color: var(--hot); }
+.pval.cold { color: var(--cold); }
+
+/* ── SECTION CARD ── */
+.s-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+  transition: border-color 0.2s;
+}
+.s-card:hover { border-color: var(--border-mid); }
+.s-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0.9rem 1.25rem;
+  background: rgba(255,255,255,0.03);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+}
+.s-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  background: rgba(249,115,22,0.18);
+  color: var(--orange-light);
+  border-radius: 5px;
+  padding: 3px 9px;
+  white-space: nowrap;
+}
+.s-num.hot { background: rgba(239,68,68,0.18); color: var(--red-light); }
+.s-num.cold { background: rgba(6,182,212,0.18); color: var(--cyan); }
+.s-title { font-size: 0.95rem; font-weight: 500; color: var(--text); flex: 1; }
+.s-chevron { color: var(--text-dim); transition: transform 0.25s; font-size: 0.8rem; }
+.s-header.open .s-chevron { transform: rotate(180deg); }
+.s-body { padding: 1.25rem; display: none; }
+.s-body.open { display: block; }
+
+.answer-text { font-size: 0.93rem; color: var(--text-muted); line-height: 1.8; margin-bottom: 0.75rem; }
+.answer-text strong { color: var(--text); }
+
+.formula {
+  background: rgba(10,22,40,0.8);
+  border: 1px solid rgba(249,115,22,0.3);
+  border-left: 3px solid var(--orange-light);
+  border-radius: 0 8px 8px 0;
+  padding: 0.7rem 1rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--orange-light);
+  margin: 0.6rem 0;
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.highlight-box {
+  background: rgba(6,182,212,0.07);
+  border: 1px solid rgba(6,182,212,0.2);
+  border-left: 3px solid var(--cyan);
+  border-radius: 0 8px 8px 0;
+  padding: 0.6rem 1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+  margin: 0.6rem 0;
+}
+.conclusion-box {
+  background: rgba(16,185,129,0.07);
+  border: 1px solid rgba(16,185,129,0.2);
+  border-left: 3px solid var(--green);
+  border-radius: 0 8px 8px 0;
+  padding: 0.6rem 1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+  margin: 0.6rem 0;
+}
+.warn-box {
+  background: rgba(245,158,11,0.07);
+  border: 1px solid rgba(245,158,11,0.2);
+  border-left: 3px solid var(--amber);
+  border-radius: 0 8px 8px 0;
+  padding: 0.6rem 1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+  margin: 0.6rem 0;
+}
+
+/* MINI GRID */
+.mini-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.6rem;
+  margin: 0.75rem 0;
+}
+.mini-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.65rem 0.9rem;
+}
+.mini-label { font-size: 0.72rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+.mini-val { font-size: 1rem; font-weight: 600; color: var(--cyan); margin-top: 2px; }
+.mini-val.hot { color: var(--red-light); }
+.mini-val.warm { color: var(--orange-light); }
+.mini-val.good { color: var(--green); }
+
+/* CHART SECTION */
+.chart-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+.chart-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chart-title::before {
+  content: '';
+  width: 4px; height: 16px;
+  background: linear-gradient(180deg, var(--orange) 0%, var(--cyan) 100%);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.chart-wrap { position: relative; width: 100%; height: 360px; }
+.chart-wrap.small { height: 280px; }
+
+/* TAB BAR */
+.tab-bar {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+.tab-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.tab-btn:hover { border-color: var(--border-mid); color: var(--text); }
+.tab-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* SLIDER ROW */
+.slider-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background: rgba(255,255,255,0.02);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.slider-group { display: flex; align-items: center; gap: 8px; }
+.slider-group label { white-space: nowrap; }
+.slider-group input[type=range] {
+  width: 110px;
+  accent-color: var(--orange-light);
+}
+.slider-val {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--orange-light);
+  font-size: 0.82rem;
+  min-width: 48px;
+  text-align: right;
+}
+
+/* INFO BAR */
+.info-bar {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 0.6rem;
+  font-family: 'JetBrains Mono', monospace;
+  min-height: 1.4em;
+  padding: 0.5rem 0.75rem;
+  background: rgba(10,22,40,0.5);
+  border-radius: 6px;
+  border-left: 2px solid var(--orange);
+}
+
+/* DATA TABLE */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  margin: 0.75rem 0;
+  overflow-x: auto;
+  display: block;
+}
+.data-table thead { display: table-header-group; }
+.data-table tbody { display: table-row-group; }
+.data-table tr { display: table-row; }
+.data-table th, .data-table td { display: table-cell; }
+.data-table th {
+  background: rgba(249,115,22,0.18);
+  color: var(--text);
+  padding: 8px 12px;
+  font-weight: 500;
+  text-align: left;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.data-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+.data-table .row-label {
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+}
+.data-table .hot-row td:first-child { border-left: 2px solid var(--hot); }
+.data-table .cold-row td:first-child { border-left: 2px solid var(--cold); }
+.table-wrap { overflow-x: auto; margin: 0.75rem 0; }
+.table-wrap .data-table { display: table; }
+
+/* NAV DIVIDER */
+.tp-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 4rem 0 3rem;
+  padding: 0 1.5rem;
+}
+.tp-divider::before, .tp-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-mid));
+}
+.tp-divider::after { background: linear-gradient(90deg, var(--border-mid), transparent); }
+.tp-divider-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+  letter-spacing: 0.1em;
+}
+
+/* SCHEMA / DIAGRAM */
+.diagram-wrap {
+  background: rgba(10,22,40,0.6);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 0.75rem 0;
+  overflow-x: auto;
+}
+
+/* TOGGLE GROUP */
+.toggle-group {
+  display: inline-flex;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+.toggle-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 6px 14px;
+  font-size: 0.78rem;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.15s;
+}
+.toggle-btn.active {
+  background: var(--orange);
+  color: #fff;
+}
+.toggle-btn:not(.active):hover { color: var(--text); background: rgba(255,255,255,0.04); }
+
+/* BACK TO TOP */
+.back-top {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  background: linear-gradient(135deg, var(--orange), var(--red));
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 44px; height: 44px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(249,115,22,0.4);
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 99;
+  display: flex; align-items: center; justify-content: center;
+}
+.back-top:hover { transform: translateY(-3px); }
+
+/* FOOTER */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 2rem 1.5rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* PILL */
+.pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 100px;
+  font-size: 0.72rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+}
+.pill.hot { background: rgba(239,68,68,0.15); color: var(--red-light); border: 1px solid rgba(239,68,68,0.3); }
+.pill.cold { background: rgba(6,182,212,0.15); color: var(--cyan); border: 1px solid rgba(6,182,212,0.3); }
+.pill.cc { background: rgba(168,85,247,0.15); color: var(--purple); border: 1px solid rgba(168,85,247,0.3); }
+.pill.co { background: rgba(245,158,11,0.15); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  .cover-title { font-size: 1.8rem; }
+  .params-row { grid-template-columns: repeat(2, 1fr); }
+  .chart-wrap { height: 300px; }
+  .slider-group input[type=range] { width: 90px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ COVER ═══════════════════ -->
+<section class="cover" id="top">
+  <div class="institute-badge">INSAT · Génie Chimique · Transfert Thermique</div>
+
+  <h1 class="cover-title">Calculs des Échangeurs<br>Thermiques</h1>
+  <p class="cover-sub">Étude expérimentale et comparative de deux échangeurs — Monotubulaire et à Plaques — en configurations co-courant et contre-courant. Bilans thermiques, coefficients d'échange globaux, efficacité et NUT.</p>
+
+  <div class="cover-meta">
+    <div class="meta-pill">Filière : <span>CH — 3ème année</span></div>
+    <div class="meta-pill">Encadrante : <span>Mme Sabrine Douiri</span></div>
+    <div class="meta-pill">Année : <span>2025/2026</span></div>
+    <div class="meta-pill">Compte-Rendu : <span>N°02</span></div>
+  </div>
+
+  <div class="group-section">
+    <div class="group-label">Réalisé par</div>
+    <div class="members-grid">
+      <div class="member-chip">Yesser Ben Rhouma</div>
+    </div>
+  </div>
+
+  <div class="toc-nav">
+    <a href="#objectifs" class="toc-btn"><span class="tag">§1</span> Objectifs &amp; Théorie</a>
+    <a href="#monotube" class="toc-btn"><span class="tag">§2</span> Échangeur Monotubulaire</a>
+    <a href="#plaques" class="toc-btn"><span class="tag">§3</span> Échangeur à Plaques</a>
+    <a href="#comparaison" class="toc-btn"><span class="tag">§4</span> Comparaison &amp; Conclusion</a>
+  </div>
+</section>
+
+<!-- ═══════════════════ SECTION 1 — OBJECTIFS & THÉORIE ═══════════════════ -->
+<div class="page" id="objectifs">
+
+  <div class="section-header">
+    <div class="section-number">§ 01</div>
+    <div class="section-title-wrap">
+      <h2>Objectifs, Principe &amp; Rappels Théoriques</h2>
+      <p>Cadre de l'étude, banc d'expérimentation, et formalisme utilisé pour le traitement des données</p>
+    </div>
+  </div>
+
+  <div class="params-row">
+    <div class="param-card"><div class="pname">T consigne</div><div class="pval">50 °C</div></div>
+    <div class="param-card"><div class="pname">T fluide chaud</div><div class="pval hot">~ 50 °C</div></div>
+    <div class="param-card"><div class="pname">T fluide froid</div><div class="pval cold">~ 20 °C</div></div>
+    <div class="param-card"><div class="pname">Surface A</div><div class="pval">0,3 m²</div></div>
+    <div class="param-card"><div class="pname">P max</div><div class="pval">2,5 bars</div></div>
+    <div class="param-card"><div class="pname">Configurations</div><div class="pval">4 (2×2)</div></div>
+  </div>
+
+  <div style="font-size:0.78rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-dim);margin-bottom:1rem;">▸ Cadre Conceptuel</div>
+
+  <!-- 1.1 Objectifs -->
+  <div class="s-card">
+    <div class="s-header" onclick="toggleS(this)">
+      <div class="s-num">1.1</div>
+      <div class="s-title">Objectifs de la manipulation</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body">
+      <p class="answer-text">Cette manipulation vise à caractériser expérimentalement deux technologies d'échangeurs thermiques courantes dans l'industrie chimique. Plus précisément, on cherche à :</p>
+      <div class="mini-grid">
+        <div class="mini-card"><div class="mini-label">Objectif 1</div><div class="mini-val">Établir les bilans thermiques</div></div>
+        <div class="mini-card"><div class="mini-label">Objectif 2</div><div class="mini-val">Calculer Φ, U, ε, NUT</div></div>
+        <div class="mini-card"><div class="mini-label">Objectif 3</div><div class="mini-val">Comparer co/contre-courant</div></div>
+        <div class="mini-card"><div class="mini-label">Objectif 4</div><div class="mini-val">U = f(débit eau froide)</div></div>
+      </div>
+      <div class="highlight-box">L'étude compare deux <strong>géométries</strong> (monotubulaire vs plaques) et deux <strong>modes de circulation</strong> (co-courant vs contre-courant), pour <strong>trois débits</strong> d'eau froide différents. Soit 4 configurations × 3 essais = 12 points d'analyse.</div>
+    </div>
+  </div>
+
+  <!-- 1.2 Banc -->
+  <div class="s-card">
+    <div class="s-header" onclick="toggleS(this)">
+      <div class="s-num">1.2</div>
+      <div class="s-title">Banc d'expérimentation</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body">
+      <p class="answer-text">L'installation rassemble les deux échangeurs étudiés sur un même bâti, alimentés par une boucle d'eau chaude (groupe de chauffage) et un circuit d'eau froide (SONEDE) :</p>
+      <div class="mini-grid">
+        <div class="mini-card"><div class="mini-label">Éch. monotubulaire</div><div class="mini-val">Di=39,2 / De=42 mm</div></div>
+        <div class="mini-card"><div class="mini-label">Longueur tube</div><div class="mini-val">L = 2300 mm</div></div>
+        <div class="mini-card"><div class="mini-label">Éch. à plaques</div><div class="mini-val">304L, joints EPDM</div></div>
+        <div class="mini-card"><div class="mini-label">Surface échange</div><div class="mini-val">A = 0,3 m² (les deux)</div></div>
+        <div class="mini-card"><div class="mini-label">Sondes Pt100</div><div class="mini-val">16 × 3 fils, ⌀6 mm</div></div>
+        <div class="mini-card"><div class="mini-label">Débitmètres F1/F2</div><div class="mini-val">200–2000 L/h</div></div>
+      </div>
+      <div class="warn-box"><strong>⚠ Consignes de sécurité :</strong> purger l'air de tous les circuits avant essais — ne pas dépasser 80 °C au niveau du groupe de chauffage — la pression ne doit jamais excéder 2,5 bars.</div>
+    </div>
+  </div>
+
+  <!-- 1.3 Procédure -->
+  <div class="s-card">
+    <div class="s-header" onclick="toggleS(this)">
+      <div class="s-num">1.3</div>
+      <div class="s-title">Procédure expérimentale</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body">
+      <p class="answer-text">Pour chacune des quatre configurations, la procédure suivie a été :</p>
+      <div class="formula">1. Ouvrir les vannes du circuit souhaité (positions à contre-courant / co-courant)
+2. Alimenter le groupe de chauffe et le circuit d'eau froide
+3. Fixer T_consigne = 50 °C — attendre la stabilisation
+4. Relever T_ec, T_sc, T_ef, T_sf et débits pour 3 valeurs de Q_Vf
+5. Appliquer les corrections d'offset des sondes</div>
+      <div class="highlight-box"><strong>Corrections d'offset</strong> appliquées à T_moy = 29,125 °C :<br>ΔT_ec = −0,175 ; ΔT_sc = −0,475 ; ΔT_ef = +0,125 ; ΔT_sf = −0,775</div>
+    </div>
+  </div>
+
+  <div style="font-size:0.78rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-dim);margin:2rem 0 1rem;">▸ Formalisme Théorique</div>
+
+  <!-- 1.4 Bilan thermique -->
+  <div class="s-card">
+    <div class="s-header" onclick="toggleS(this)">
+      <div class="s-num">1.4</div>
+      <div class="s-title">Bilan thermique d'un échangeur calorifugé</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body">
+      <p class="answer-text">Pour un système parfaitement calorifugé (pas de pertes vers l'extérieur), la puissance cédée par le fluide chaud est intégralement récupérée par le fluide froid :</p>
+      <div class="formula">Φ = ṁ_c · Cp_c · (T_ec − T_sc) = ṁ_f · Cp_f · (T_sf − T_ef)
+avec  ṁ = Q_V · ρ_L  (kg/s)</div>
+      <p class="answer-text">La masse volumique ρ_L est évaluée à la température moyenne de chaque fluide. On utilise l'approximation linéaire valable entre 25 et 52 °C :</p>
+      <div class="formula">ρ_L(T) ≈ 1002,4 − 0,4525 · T_moy   [kg/m³, T en °C]</div>
+      <p class="answer-text">Les chaleurs massiques Cp_c et Cp_f, ainsi que la viscosité μ, sont lues dans les tables thermodynamiques de l'eau à T_moy de chaque fluide.</p>
+    </div>
+  </div>
+
+  <!-- 1.5 Puissance et U -->
+  <div class="s-card">
+    <div class="s-header" onclick="toggleS(this)">
+      <div class="s-num">1.5</div>
+      <div class="s-title">Puissance d'échange et coefficient global U</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body">
+      <p class="answer-text">La puissance thermique échangée peut être exprimée à partir de la surface d'échange A, du coefficient global U et de la DTLM (différence de température logarithmique moyenne) :</p>
+      <div class="formula">Φ = U · A · ΔT_LM   ⇒   U_exp = Φ / (A · ΔT_LM)</div>
+      <p class="answer-text">Avec, selon la configuration :</p>
+      <div class="formula">Contre-courant :  Δθ₁ = T_ec − T_sf  ;  Δθ₂ = T_sc − T_ef
+Co-courant     :  Δθ₁ = T_ec − T_ef  ;  Δθ₂ = T_sc − T_sf
+
+ΔT_LM = (Δθ₁ − Δθ₂) / ln(Δθ₁ / Δθ₂)</div>
+      <div class="highlight-box">La DTLM représente la <strong>force motrice moyenne</strong> de l'échange thermique. À surface et coefficient identiques, le contre-courant donne systématiquement une DTLM plus grande que le co-courant — c'est pourquoi il est thermodynamiquement préférable.</div>
+    </div>
+  </div>
+
+  <!-- 1.6 DTLM interactive -->
+  <div class="chart-section">
+    <div class="chart-title">DTLM — Visualisation interactive Co-courant vs Contre-courant</div>
+    <div class="slider-row">
+      <div class="slider-group"><label>T_ec :</label><input type="range" id="dtlmTec" min="40" max="55" step="0.5" value="50"><span class="slider-val" id="dtlmTecv">50</span></div>
+      <div class="slider-group"><label>T_sc :</label><input type="range" id="dtlmTsc" min="30" max="50" step="0.5" value="48"><span class="slider-val" id="dtlmTscv">48</span></div>
+      <div class="slider-group"><label>T_ef :</label><input type="range" id="dtlmTef" min="15" max="30" step="0.5" value="26"><span class="slider-val" id="dtlmTefv">26</span></div>
+      <div class="slider-group"><label>T_sf :</label><input type="range" id="dtlmTsf" min="20" max="45" step="0.5" value="31"><span class="slider-val" id="dtlmTsfv">31</span></div>
+      <div class="toggle-group">
+        <button class="toggle-btn active" onclick="setDtlmMode('contre', this)">Contre-courant</button>
+        <button class="toggle-btn" onclick="setDtlmMode('co', this)">Co-courant</button>
+      </div>
+    </div>
+    <div class="chart-wrap"><canvas id="cDtlm"></canvas></div>
+    <div class="info-bar" id="dtlm-info"></div>
+  </div>
+
+  <!-- 1.7 U théorique tube -->
+  <div class="s-card">
+    <div class="s-header" onclick="toggleS(this)">
+      <div class="s-num">1.6</div>
+      <div class="s-title">Coefficient d'échange théorique — Échangeur tubulaire</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body">
+      <p class="answer-text">Pour un échangeur tubulaire avec convection interne et externe, on combine les trois résistances thermiques (convection interne, conduction de la paroi, convection externe) :</p>
+      <div class="formula">1/U_e  =  1/h_e  +  (D_e / 2λ) · ln(D_e/D_i)  +  (D_e/D_i) · 1/h_i
+U_e · D_e  =  U_i · D_i</div>
+      <p class="answer-text">Les coefficients de convection sont obtenus par des corrélations empiriques. Pour le régime <strong>turbulent (Re &gt; 10 000)</strong>, qui est notre cas :</p>
+      <div class="formula">h_i = 0,023 · Re^0,8 · Pr^(1/3) · (λ / D_h)     [Dittus–Boelter]
+h_e = 0,36  · Re^0,55 · Pr^(1/3) · (λ / D_h)     [Kern, espace annulaire]</div>
+      <div class="formula">Re = ρ · v · D_h / μ      v = Q_V / A_section
+Pr = μ · Cp / λ
+D_h = 4 · (A_section / Périmètre mouillé)</div>
+    </div>
+  </div>
+
+  <!-- 1.8 Efficacité et NUT -->
+  <div class="s-card">
+    <div class="s-header" onclick="toggleS(this)">
+      <div class="s-num">1.7</div>
+      <div class="s-title">Efficacité ε et nombre d'unités de transfert (NUT)</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body">
+      <p class="answer-text">L'efficacité d'un échangeur compare la puissance réellement échangée à celle d'un échangeur idéal de longueur infinie. Elle se calcule sur le fluide qui subit la plus grande variation de température (celui qui a le plus petit ṁ·Cp) :</p>
+      <div class="formula">ε = (T_sf − T_ef) / (T_ec − T_ef)     [si (ṁCp)_min = ṁ_f Cp_f]
+NUT = U · A / (ṁ Cp)_min</div>
+      <div class="mini-grid">
+        <div class="mini-card"><div class="mini-label">ε → 0</div><div class="mini-val">Aucun échange thermique</div></div>
+        <div class="mini-card"><div class="mini-label">ε → 1</div><div class="mini-val">Échange thermodynam. parfait</div></div>
+        <div class="mini-card"><div class="mini-label">NUT &lt; 1</div><div class="mini-val">Échange rapide, incomplet</div></div>
+        <div class="mini-card"><div class="mini-label">NUT &gt; 2</div><div class="mini-val">Échange complet, lent</div></div>
+      </div>
+      <div class="highlight-box">L'<strong>efficacité ε</strong> caractérise la qualité thermique de l'échange ; le <strong>NUT</strong> caractérise sa dimension (surface relative). Pour un même ε, un NUT plus élevé indique un échangeur surdimensionné — souvent le cas des échangeurs à plaques.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ DIVIDER ═══════════════════ -->
+<div class="tp-divider">
+  <span class="tp-divider-label">── ÉCHANGEUR MONOTUBULAIRE ──</span>
+</div>
+
+<!-- ═══════════════════ SECTION 2 — MONOTUBULAIRE ═══════════════════ -->
+<div class="page" id="monotube">
+
+  <div class="section-header">
+    <div class="section-number">§ 02</div>
+    <div class="section-title-wrap">
+      <h2>Échangeur Monotubulaire — Configurations Contre-courant &amp; Co-courant</h2>
+      <p>Acier inox 304L · Tube intérieur ⌀ 39,2 mm · Virole ⌀ 62 mm · Longueur 2300 mm · A = 0,3 m²</p>
+    </div>
+  </div>
+
+  <div class="params-row">
+    <div class="param-card"><div class="pname">Mode A — Contre-courant</div><div class="pval">Q_Vc = 1,8 m³/h</div></div>
+    <div class="param-card"><div class="pname">Mode B — Co-courant</div><div class="pval">Q_Vc = 2,0 m³/h</div></div>
+    <div class="param-card"><div class="pname">3 débits Q_Vf testés</div><div class="pval">~ 3–4,5 × 10⁻⁵ m³/s</div></div>
+    <div class="param-card"><div class="pname">Régime</div><div class="pval">Turbulent (Re &gt; 28k)</div></div>
+  </div>
+
+  <!-- ============== CONTRE-COURANT ============== -->
+  <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:1rem;">
+    <span style="font-size:0.78rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-dim);">▸ Configuration A</span>
+    <span class="pill cc">Contre-courant</span>
+  </div>
+
+  <!-- 2.1 Données -->
+  <div class="s-card">
+    <div class="s-header open" onclick="toggleS(this)">
+      <div class="s-num cc">2.1</div>
+      <div class="s-title">Résultats expérimentaux — Contre-courant</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body open">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Température (°C)</th><th>Essai 1</th><th>Essai 2</th><th>Essai 3 (Q_max)</th></tr>
+          </thead>
+          <tbody>
+            <tr class="hot-row"><td class="row-label">T_ec — entrée chaud</td><td>50,325</td><td>50,425</td><td>50,625</td></tr>
+            <tr class="hot-row"><td class="row-label">T_sc — sortie chaud</td><td>47,625</td><td>47,925</td><td>48,925</td></tr>
+            <tr class="cold-row"><td class="row-label">T_ef — entrée froid</td><td>26,225</td><td>26,225</td><td>26,325</td></tr>
+            <tr class="cold-row"><td class="row-label">T_sf — sortie froid</td><td>31,325</td><td>31,525</td><td>30,325</td></tr>
+            <tr><td class="row-label">Q_Vf (m³/s)</td><td>3,19×10⁻⁵</td><td>3,66×10⁻⁵</td><td>4,38×10⁻⁵</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="chart-wrap small"><canvas id="cMonoCCTemp"></canvas></div>
+    </div>
+  </div>
+
+  <!-- 2.2 DTLM monotube CC -->
+  <div class="s-card">
+    <div class="s-header" onclick="toggleS(this)">
+      <div class="s-num cc">2.2</div>
+      <div class="s-title">DTLM, bilans thermiques et coefficients globaux</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body">
+      <p class="answer-text">En contre-courant : Δθ₁ = T_ec − T_sf et Δθ₂ = T_sc − T_ef.</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Grandeur</th><th>Q_V1</th><th>Q_V2</th><th>Q_V3</th></tr></thead>
+          <tbody>
+            <tr><td class="row-label">ΔT_LM (°C)</td><td>20,176</td><td>20,267</td><td>21,430</td></tr>
+            <tr><td class="row-label">Φ_c — fluide chaud (W)</td><td>5574,12</td><td>5160,98</td><td>3508,97</td></tr>
+            <tr><td class="row-label">Φ_f — fluide froid (W)</td><td>543,88</td><td>775,87</td><td>1452,58</td></tr>
+            <tr><td class="row-label">U_exp côté chaud (W/m²·K)</td><td>920,90</td><td>848,79</td><td>545,82</td></tr>
+            <tr><td class="row-label">U_exp côté froid (W/m²·K)</td><td>87,62</td><td>126,95</td><td>250,25</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="warn-box"><strong>⚠ Écart Φ_c vs Φ_f important :</strong> Le bilan n'est pas parfaitement bouclé, ce qui révèle des <strong>pertes thermiques non négligeables</strong> vers l'extérieur (calorifugeage imparfait, rayonnement, conduction par les supports). C'est pourquoi on utilise pour la suite la moyenne Φ = (Φ_c + Φ_f)/2.</div>
+      <div class="conclusion-box"><strong>Tendance observée :</strong> le coefficient global U_exp diminue quand Q_Vf augmente. Ceci s'explique par la réduction du temps de contact effectif : l'eau froide traverse plus vite l'échangeur et repart moins chauffée, ce qui réduit l'efficacité même si le débit volumique augmente.</div>
+    </div>
+  </div>
+
+  <!-- 2.3 U théorique CC -->
+  <div class="s-card">
+    <div class="s-header" onclick="toggleS(this)">
+      <div class="s-num cc">2.3</div>
+      <div class="s-title">Coefficient d'échange théorique — régime turbulent</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body">
+      <p class="answer-text">Le régime est turbulent (Re &gt; 28 000), ce qui justifie l'utilisation des corrélations de Dittus–Boelter (h_i) et de Kern (h_e) :</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Grandeur</th><th>Q_V1</th><th>Q_V2</th><th>Q_V3</th></tr></thead>
+          <tbody>
+            <tr><td class="row-label">μ (Pa·s)</td><td>5,72×10⁻⁴</td><td>5,70×10⁻⁴</td><td>5,64×10⁻⁴</td></tr>
+            <tr><td class="row-label">Re</td><td>28 071</td><td>28 168</td><td>28 459</td></tr>
+            <tr><td class="row-label">h_e (W/m²·K)</td><td>100,66</td><td>100,85</td><td>101,42</td></tr>
+            <tr><td class="row-label">h_i (W/m²·K)</td><td>83,24</td><td>83,47</td><td>84,16</td></tr>
+            <tr><td class="row-label">U_e théorique (W/m²·K)</td><td>31,84</td><td>31,90</td><td>32,08</td></tr>
+            <tr><td class="row-label">U_i théorique (W/m²·K)</td><td>35,74</td><td>35,80</td><td>36,00</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="highlight-box">Les valeurs de U théorique restent quasi-constantes entre les trois essais, ce qui est cohérent puisque le <strong>débit du fluide chaud est maintenu constant</strong>. L'écart entre U_théo (~32 W/m²·K) et U_exp (~600–900 W/m²·K) est important : les corrélations utilisées sous-estiment fortement les coefficients h, probablement par effets d'entrée et de turbulence accrue dans la géométrie réelle.</div>
+    </div>
+  </div>
+
+  <!-- 2.4 ε et NUT CC -->
+  <div class="s-card">
+    <div class="s-header" onclick="toggleS(this)">
+      <div class="s-num cc">2.4</div>
+      <div class="s-title">Efficacité et NUT — Contre-courant</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body">
+      <p class="answer-text">Comme ṁ_f · Cp_f ≪ ṁ_c · Cp_c, on a (ṁCp)_min = ṁ_f · Cp_f, et donc :</p>
+      <div class="formula">ε = (T_sf − T_ef) / (T_ec − T_ef)
+NUT = U · A / (ṁCp)_min     avec U = Φ / (A · ΔT_LM)
+Φ = (Φ_c + Φ_f) / 2</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Débit</th><th>Φ moyen (W)</th><th>U (W/m²·K)</th><th>(ṁCp)_min</th><th>ε</th><th>NUT</th></tr></thead>
+          <tbody>
+            <tr><td class="row-label">Q_V1</td><td>3056,00</td><td>504,89</td><td>132,654</td><td>0,210</td><td>1,140</td></tr>
+            <tr><td class="row-label">Q_V2</td><td>2968,42</td><td>488,22</td><td>152,132</td><td>0,220</td><td>0,960</td></tr>
+            <tr><td class="row-label">Q_V3</td><td>2480,77</td><td>385,87</td><td>182,044</td><td>0,164</td><td>0,635</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="conclusion-box"><strong>Interprétation :</strong> NUT ≈ 1 caractérise un échangeur économique : transfert thermique rapide mais incomplet. L'augmentation de Q_Vf détériore à la fois ε et NUT, ce qui confirme que pour un échangeur monotubulaire de taille modeste, augmenter le débit ne suffit pas à compenser la perte de temps de séjour.</div>
+    </div>
+  </div>
+
+  <!-- ============== CO-COURANT ============== -->
+  <div style="display:flex;align-items:center;gap:0.6rem;margin:2.5rem 0 1rem;">
+    <span style="font-size:0.78rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-dim);">▸ Configuration B</span>
+    <span class="pill co">Co-courant</span>
+  </div>
+
+  <!-- 2.5 Données CO -->
+  <div class="s-card">
+    <div class="s-header" onclick="toggleS(this)">
+      <div class="s-num co">2.5</div>
+      <div class="s-title">Résultats expérimentaux — Co-courant</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Température (°C)</th><th>Essai 1</th><th>Essai 2</th><th>Essai 3 (Q_max)</th></tr></thead>
+          <tbody>
+            <tr class="hot-row"><td class="row-label">T_ec — entrée chaud</td><td>50,3</td><td>50,4</td><td>50,8</td></tr>
+            <tr class="hot-row"><td class="row-label">T_sc — sortie chaud</td><td>48,2</td><td>48,4</td><td>49,3</td></tr>
+            <tr class="cold-row"><td class="row-label">T_ef — entrée froid</td><td>23,2</td><td>23,8</td><td>24,1</td></tr>
+            <tr class="cold-row"><td class="row-label">T_sf — sortie froid</td><td>32,4</td><td>31,6</td><td>30,8</td></tr>
+            <tr><td class="row-label">Q_Vf (m³/s)</td><td>3,19×10⁻⁵</td><td>3,55×10⁻⁵</td><td>4,56×10⁻⁵</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.6 Bilan CO -->
+  <div class="s-card">
+    <div class="s-header" onclick="toggleS(this)">
+      <div class="s-num co">2.6</div>
+      <div class="s-title">DTLM, bilans et coefficients globaux — Co-courant</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body">
+      <p class="answer-text">En co-courant : Δθ₁ = T_ec − T_ef et Δθ₂ = T_sc − T_sf.</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Grandeur</th><th>Q_V1</th><th>Q_V2</th><th>Q_V3</th></tr></thead>
+          <tbody>
+            <tr><td class="row-label">ΔT_LM (°C)</td><td>21,252</td><td>21,570</td><td>22,499</td></tr>
+            <tr><td class="row-label">Φ_c (W)</td><td>4768,66</td><td>4541,42</td><td>3405,54</td></tr>
+            <tr><td class="row-label">Φ_f (W)</td><td>1232,89</td><td>1163,32</td><td>1283,78</td></tr>
+            <tr><td class="row-label">U_exp côté chaud (W/m²·K)</td><td>747,92</td><td>701,80</td><td>504,52</td></tr>
+            <tr><td class="row-label">Re</td><td>31 338</td><td>31 419</td><td>31 770</td></tr>
+            <tr><td class="row-label">ε</td><td>0,340</td><td>0,293</td><td>0,250</td></tr>
+            <tr><td class="row-label">NUT</td><td>1,053</td><td>0,886</td><td>0,543</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="highlight-box">Le nombre de Reynolds est légèrement plus élevé qu'en contre-courant (Q_Vc plus grand : 2,0 vs 1,8 m³/h), d'où des h_i et h_e légèrement supérieurs (~107 et ~91 W/m²·K respectivement).</div>
+    </div>
+  </div>
+
+  <!-- 2.7 Comparaison interactive CC/CO monotube -->
+  <div class="chart-section">
+    <div class="chart-title">Comparaison interactive — Profils de température le long du tube</div>
+    <div class="slider-row">
+      <div class="toggle-group">
+        <button class="toggle-btn active" onclick="setMonoMode('contre', this)">Contre-courant</button>
+        <button class="toggle-btn" onclick="setMonoMode('co', this)">Co-courant</button>
+      </div>
+      <div class="slider-group"><label>Essai :</label>
+        <select id="monoEssai" onchange="drawMonoProfile()" style="background:var(--card);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:0.8rem;">
+          <option value="1">Essai 1 (Q_Vf min)</option>
+          <option value="2">Essai 2</option>
+          <option value="3">Essai 3 (Q_Vf max)</option>
+        </select>
+      </div>
+    </div>
+    <div class="chart-wrap"><canvas id="cMonoProfile"></canvas></div>
+    <div class="info-bar" id="mono-info"></div>
+  </div>
+
+  <!-- 2.8 ε et NUT vs Qvf -->
+  <div class="chart-section">
+    <div class="chart-title">Évolution de ε et NUT en fonction du débit d'eau froide</div>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('monoEps', this, 'mono')">ε vs Q_Vf</button>
+      <button class="tab-btn" onclick="switchTab('monoNut', this, 'mono')">NUT vs Q_Vf</button>
+      <button class="tab-btn" onclick="switchTab('monoU', this, 'mono')">U vs Q_Vf</button>
+    </div>
+    <div id="monoEps" class="tab-panel active"><div class="chart-wrap"><canvas id="cMonoEps"></canvas></div></div>
+    <div id="monoNut" class="tab-panel"><div class="chart-wrap"><canvas id="cMonoNut"></canvas></div></div>
+    <div id="monoU" class="tab-panel"><div class="chart-wrap"><canvas id="cMonoU"></canvas></div></div>
+  </div>
+
+  <!-- Conclusion monotube -->
+  <div class="s-card">
+    <div class="s-header open" onclick="toggleS(this)">
+      <div class="s-num">2.7</div>
+      <div class="s-title">Conclusion partielle — Échangeur monotubulaire</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body open">
+      <div class="conclusion-box"><strong>Synthèse :</strong> La comparaison des deux configurations confirme que la quantité de chaleur échangée est globalement plus importante en contre-courant. Dans les deux cas, l'efficacité et le NUT diminuent avec l'augmentation du débit d'eau froide.</div>
+      <div class="mini-grid">
+        <div class="mini-card"><div class="mini-label">Avantages</div><div class="mini-val good">Économique, robuste</div></div>
+        <div class="mini-card"><div class="mini-label">Pressions élevées</div><div class="mini-val good">Très bien tolérées</div></div>
+        <div class="mini-card"><div class="mini-label">Inconvénients</div><div class="mini-val warm">Nettoyage difficile</div></div>
+        <div class="mini-card"><div class="mini-label">Sensibilité</div><div class="mini-val warm">Vibrations, contraintes</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ DIVIDER ═══════════════════ -->
+<div class="tp-divider">
+  <span class="tp-divider-label">── ÉCHANGEUR À PLAQUES ──</span>
+</div>
+
+<!-- ═══════════════════ SECTION 3 — PLAQUES ═══════════════════ -->
+<div class="page" id="plaques">
+
+  <div class="section-header">
+    <div class="section-number">§ 03</div>
+    <div class="section-title-wrap">
+      <h2>Échangeur à Plaques — Configurations Co-courant &amp; Contre-courant</h2>
+      <p>Acier inox 304L · Plaques brasées · Joints EPDM · Une seule passe · A = 0,3 m²</p>
+    </div>
+  </div>
+
+  <div class="params-row">
+    <div class="param-card"><div class="pname">Mode C — Co-courant</div><div class="pval">Q_Vc = 2,1 m³/h</div></div>
+    <div class="param-card"><div class="pname">Mode D — Contre-courant</div><div class="pval">Q_Vc = 2,3 m³/h</div></div>
+    <div class="param-card"><div class="pname">U typique (mesuré)</div><div class="pval good">~ 3000–5000 W/m²·K</div></div>
+    <div class="param-card"><div class="pname">Gain vs monotube</div><div class="pval good">× 8 à × 10</div></div>
+  </div>
+
+  <!-- ============== CO-COURANT ============== -->
+  <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:1rem;">
+    <span style="font-size:0.78rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-dim);">▸ Configuration C</span>
+    <span class="pill co">Co-courant</span>
+  </div>
+
+  <!-- 3.1 Données plaques CO -->
+  <div class="s-card">
+    <div class="s-header open" onclick="toggleS(this)">
+      <div class="s-num co">3.1</div>
+      <div class="s-title">Résultats expérimentaux — Plaques Co-courant</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body open">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Température (°C)</th><th>Essai 1</th><th>Essai 2</th><th>Essai 3 (Q_max)</th></tr></thead>
+          <tbody>
+            <tr class="hot-row"><td class="row-label">T_ec — entrée chaud</td><td>46,625</td><td>46,925</td><td>47,425</td></tr>
+            <tr class="hot-row"><td class="row-label">T_sc — sortie chaud</td><td>38,425</td><td>38,825</td><td>38,825</td></tr>
+            <tr class="cold-row"><td class="row-label">T_ef — entrée froid</td><td>26,425</td><td>26,325</td><td>26,325</td></tr>
+            <tr class="cold-row"><td class="row-label">T_sf — sortie froid</td><td>37,425</td><td>37,325</td><td>36,925</td></tr>
+            <tr><td class="row-label">Q_Vf (m³/s)</td><td>3,91×10⁻⁵</td><td>3,95×10⁻⁵</td><td>4,03×10⁻⁵</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="highlight-box">On note immédiatement que le fluide chaud subit une <strong>chute de température bien plus importante</strong> (~8 °C) qu'avec le monotube (~2–3 °C). Le fluide froid lui aussi gagne ~11 °C contre ~5 °C avec le monotube : signature d'un échange thermique très efficace.</div>
+    </div>
+  </div>
+
+  <!-- 3.2 Bilan plaques CO -->
+  <div class="s-card">
+    <div class="s-header" onclick="toggleS(this)">
+      <div class="s-num co">3.2</div>
+      <div class="s-title">DTLM, bilans et coefficients globaux — Plaques Co-courant</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Grandeur</th><th>Q_V1</th><th>Q_V2</th><th>Q_V3</th></tr></thead>
+          <tbody>
+            <tr><td class="row-label">ΔT_LM (°C)</td><td>10,538</td><td>10,986</td><td>11,470</td></tr>
+            <tr><td class="row-label">Φ_c (W)</td><td>19 421,39</td><td>19 671,27</td><td>20 627,23</td></tr>
+            <tr><td class="row-label">Φ_f (W)</td><td>1 773,53</td><td>1 785,44</td><td>1 803,78</td></tr>
+            <tr><td class="row-label">Φ moyen (W)</td><td>10 597,46</td><td>10 728,36</td><td>11 215,50</td></tr>
+            <tr><td class="row-label">U (W/m²·K)</td><td>3354,68</td><td>3259,37</td><td>3256,93</td></tr>
+            <tr><td class="row-label">ε</td><td>0,554</td><td>0,533</td><td>0,502</td></tr>
+            <tr><td class="row-label">NUT</td><td>6,20</td><td>5,95</td><td>5,84</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="conclusion-box"><strong>Performance remarquable :</strong> U ≈ 3300 W/m²·K, soit environ 8–10 fois plus que l'échangeur monotubulaire. C'est la signature de la <strong>très grande surface d'échange spécifique</strong> de la géométrie à plaques (corrugations qui maximisent la turbulence et la surface mouillée).</div>
+      <div class="highlight-box">Les valeurs de NUT très supérieures à 1 (≈ 6) indiquent un transfert thermique quasi-complet — caractéristique fondamentale de la géométrie à plaques. L'efficacité reste cependant inférieure à celle de la configuration contre-courant à venir.</div>
+    </div>
+  </div>
+
+  <!-- ============== CONTRE-COURANT ============== -->
+  <div style="display:flex;align-items:center;gap:0.6rem;margin:2.5rem 0 1rem;">
+    <span style="font-size:0.78rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-dim);">▸ Configuration D</span>
+    <span class="pill cc">Contre-courant</span>
+  </div>
+
+  <!-- 3.3 Données plaques CC -->
+  <div class="s-card">
+    <div class="s-header" onclick="toggleS(this)">
+      <div class="s-num cc">3.3</div>
+      <div class="s-title">Résultats expérimentaux — Plaques Contre-courant</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Température (°C)</th><th>Essai 1</th><th>Essai 2</th><th>Essai 3 (Q_max)</th></tr></thead>
+          <tbody>
+            <tr class="hot-row"><td class="row-label">T_ec — entrée chaud</td><td>42,825</td><td>43,425</td><td>50,925</td></tr>
+            <tr class="hot-row"><td class="row-label">T_sc — sortie chaud</td><td>34,525</td><td>35,130</td><td>47,425</td></tr>
+            <tr class="cold-row"><td class="row-label">T_ef — entrée froid</td><td>26,325</td><td>26,325</td><td>26,525</td></tr>
+            <tr class="cold-row"><td class="row-label">T_sf — sortie froid</td><td>36,925</td><td>37,825</td><td>50,425</td></tr>
+            <tr><td class="row-label">Q_Vf (m³/s)</td><td>3,25×10⁻⁵</td><td>3,42×10⁻⁵</td><td>4,39×10⁻⁵</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="warn-box"><strong>⚠ Cas remarquable de l'essai 3 :</strong> T_sf = 50,425 °C alors que T_ec = 50,925 °C — l'eau froide ressort presque à la température d'entrée du fluide chaud ! C'est la <strong>limite thermodynamique</strong> de l'échange.</div>
+    </div>
+  </div>
+
+  <!-- 3.4 Bilan plaques CC -->
+  <div class="s-card">
+    <div class="s-header" onclick="toggleS(this)">
+      <div class="s-num cc">3.4</div>
+      <div class="s-title">DTLM, bilans et performances — Plaques Contre-courant</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Grandeur</th><th>Q_V1</th><th>Q_V2</th><th>Q_V3</th></tr></thead>
+          <tbody>
+            <tr><td class="row-label">ΔT_LM (°C)</td><td>5,66</td><td>6,98</td><td>7,50</td></tr>
+            <tr><td class="row-label">Φ_c (W)</td><td>19 935,06</td><td>19 919,13</td><td>8 381,42</td></tr>
+            <tr><td class="row-label">Φ_f (W)</td><td>1 430,27</td><td>1 774,90</td><td>4 527,69</td></tr>
+            <tr><td class="row-label">Φ moyen (W)</td><td>10 682,66</td><td>10 847,01</td><td>6 454,51</td></tr>
+            <tr><td class="row-label">U (W/m²·K)</td><td>5101,56</td><td>4820,89</td><td>3801,26</td></tr>
+            <tr><td class="row-label">ε</td><td><span style="color:var(--green);font-weight:600">0,98</span></td><td>0,69</td><td>0,64</td></tr>
+            <tr><td class="row-label">NUT</td><td><span style="color:var(--green);font-weight:600">11,34</span></td><td>10,18</td><td>6,27</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="conclusion-box"><strong>Performance optimale atteinte :</strong> ε = 0,98 signifie que le fluide froid atteint pratiquement la température d'entrée du fluide chaud — c'est la <strong>limite thermodynamique théorique</strong> d'un échangeur à contre-courant de longueur infinie. NUT &gt; 11 témoigne d'un transfert lent mais extrêmement complet.</div>
+      <div class="highlight-box">La DTLM est particulièrement faible pour les essais 1 et 2 (~6–7 °C) car les températures de sortie du fluide froid sont très proches de celles d'entrée du fluide chaud, ce qui comprime fortement les écarts terminaux Δθ₁ et Δθ₂. C'est le revers de la performance : <strong>très peu de force motrice résiduelle</strong>.</div>
+    </div>
+  </div>
+
+  <!-- 3.5 Comparaison interactive plaques -->
+  <div class="chart-section">
+    <div class="chart-title">Comparaison interactive — Profils de température dans l'échangeur à plaques</div>
+    <div class="slider-row">
+      <div class="toggle-group">
+        <button class="toggle-btn active" onclick="setPlaqMode('contre', this)">Contre-courant</button>
+        <button class="toggle-btn" onclick="setPlaqMode('co', this)">Co-courant</button>
+      </div>
+      <div class="slider-group"><label>Essai :</label>
+        <select id="plaqEssai" onchange="drawPlaqProfile()" style="background:var(--card);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:0.8rem;">
+          <option value="1">Essai 1</option>
+          <option value="2">Essai 2</option>
+          <option value="3">Essai 3 (Q_max)</option>
+        </select>
+      </div>
+    </div>
+    <div class="chart-wrap"><canvas id="cPlaqProfile"></canvas></div>
+    <div class="info-bar" id="plaq-info"></div>
+  </div>
+
+  <!-- 3.6 Performance plaques -->
+  <div class="chart-section">
+    <div class="chart-title">Évolution de ε, NUT et U pour l'échangeur à plaques</div>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('plaqEps', this, 'plaq')">ε vs Q_Vf</button>
+      <button class="tab-btn" onclick="switchTab('plaqNut', this, 'plaq')">NUT vs Q_Vf</button>
+      <button class="tab-btn" onclick="switchTab('plaqU', this, 'plaq')">U vs Q_Vf</button>
+    </div>
+    <div id="plaqEps" class="tab-panel active"><div class="chart-wrap"><canvas id="cPlaqEps"></canvas></div></div>
+    <div id="plaqNut" class="tab-panel"><div class="chart-wrap"><canvas id="cPlaqNut"></canvas></div></div>
+    <div id="plaqU" class="tab-panel"><div class="chart-wrap"><canvas id="cPlaqU"></canvas></div></div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ DIVIDER ═══════════════════ -->
+<div class="tp-divider">
+  <span class="tp-divider-label">── COMPARAISON GLOBALE &amp; CONCLUSION ──</span>
+</div>
+
+<!-- ═══════════════════ SECTION 4 — COMPARAISON ═══════════════════ -->
+<div class="page" id="comparaison">
+
+  <div class="section-header">
+    <div class="section-number">§ 04</div>
+    <div class="section-title-wrap">
+      <h2>Comparaison Globale &amp; Conclusion Générale</h2>
+      <p>Synthèse comparative des 4 configurations étudiées — choix de l'échangeur selon le procédé</p>
+    </div>
+  </div>
+
+  <!-- 4.1 Synthèse -->
+  <div class="chart-section">
+    <div class="chart-title">Comparaison synthétique des quatre configurations</div>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('synthU', this, 'synth')">U moyen</button>
+      <button class="tab-btn" onclick="switchTab('synthEps', this, 'synth')">ε moyen</button>
+      <button class="tab-btn" onclick="switchTab('synthNut', this, 'synth')">NUT moyen</button>
+      <button class="tab-btn" onclick="switchTab('synthPhi', this, 'synth')">Φ moyen</button>
+    </div>
+    <div id="synthU" class="tab-panel active"><div class="chart-wrap"><canvas id="cSynthU"></canvas></div></div>
+    <div id="synthEps" class="tab-panel"><div class="chart-wrap"><canvas id="cSynthEps"></canvas></div></div>
+    <div id="synthNut" class="tab-panel"><div class="chart-wrap"><canvas id="cSynthNut"></canvas></div></div>
+    <div id="synthPhi" class="tab-panel"><div class="chart-wrap"><canvas id="cSynthPhi"></canvas></div></div>
+  </div>
+
+  <!-- 4.2 Conclusion 1 -->
+  <div class="s-card">
+    <div class="s-header open" onclick="toggleS(this)">
+      <div class="s-num">4.1</div>
+      <div class="s-title">Effet du mode de circulation</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body open">
+      <p class="answer-text">Indépendamment de la nature de l'échangeur, la DTLM en contre-courant est systématiquement supérieure à celle obtenue en co-courant, ce qui se traduit par un flux de transfert thermique globalement plus important.</p>
+      <div class="formula">ΔT_LM (contre-courant)  >  ΔT_LM (co-courant)
+Φ = U · A · ΔT_LM   ⇒   Φ_CC > Φ_CO   (à U, A constants)</div>
+      <div class="conclusion-box"><strong>Avantage thermodynamique du contre-courant :</strong> il permet à l'eau froide de ressortir potentiellement plus chaude que l'eau chaude en sortie — chose impossible en co-courant où les deux fluides tendent vers une température commune intermédiaire.</div>
+    </div>
+  </div>
+
+  <!-- 4.3 Conclusion 2 -->
+  <div class="s-card">
+    <div class="s-header" onclick="toggleS(this)">
+      <div class="s-num">4.2</div>
+      <div class="s-title">Effet du type d'échangeur</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body">
+      <p class="answer-text">En comparant les valeurs d'efficacité et de NUT, l'échangeur à plaques est nettement plus performant que l'échangeur monotubulaire :</p>
+      <div class="mini-grid">
+        <div class="mini-card"><div class="mini-label">Monotube — ε max</div><div class="mini-val warm">0,34 (CO) / 0,22 (CC)</div></div>
+        <div class="mini-card"><div class="mini-label">Plaques — ε max</div><div class="mini-val good">0,55 (CO) / 0,98 (CC)</div></div>
+        <div class="mini-card"><div class="mini-label">Monotube — NUT</div><div class="mini-val warm">0,5 à 1,1</div></div>
+        <div class="mini-card"><div class="mini-label">Plaques — NUT</div><div class="mini-val good">5,8 à 11,3</div></div>
+        <div class="mini-card"><div class="mini-label">Monotube — U</div><div class="mini-val warm">~ 400–900 W/m²·K</div></div>
+        <div class="mini-card"><div class="mini-label">Plaques — U</div><div class="mini-val good">~ 3300–5100 W/m²·K</div></div>
+      </div>
+      <div class="highlight-box">Cette supériorité est rendue possible par la <strong>grande surface d'échange spécifique</strong> de la géométrie à plaques (corrugations en chevron qui multiplient la turbulence et la surface mouillée par unité de volume).</div>
+    </div>
+  </div>
+
+  <!-- 4.4 Conclusion 3 -->
+  <div class="s-card">
+    <div class="s-header" onclick="toggleS(this)">
+      <div class="s-num">4.3</div>
+      <div class="s-title">Effet du débit d'eau froide</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body">
+      <p class="answer-text">Pour tous les échangeurs et toutes les configurations, l'augmentation du débit d'eau froide entraîne une <strong>diminution de l'efficacité et du NUT</strong>. Cela s'explique par la réduction du temps de séjour du fluide froid : il traverse le dispositif plus rapidement et repart donc moins réchauffé.</p>
+      <div class="formula">Q_Vf ↑   ⇒   ṁ_f ↑   ⇒   (ṁCp)_min ↑   ⇒   NUT = U·A / (ṁCp)_min  ↓
+                                       ⇒   τ_séjour ↓   ⇒   ΔT_f ↓   ⇒   ε ↓</div>
+      <div class="warn-box"><strong>⚠ Compromis pratique :</strong> augmenter Q_Vf permet d'augmenter le flux total Φ extrait, mais au prix d'une eau de sortie moins chaude et d'un échangeur moins performant en relatif. Le choix optimal de Q_Vf dépend de l'usage aval de l'eau chauffée.</div>
+    </div>
+  </div>
+
+  <!-- 4.5 Interprétation NUT -->
+  <div class="s-card">
+    <div class="s-header" onclick="toggleS(this)">
+      <div class="s-num">4.4</div>
+      <div class="s-title">Interprétation comparative du NUT</div>
+      <div class="s-chevron">▼</div>
+    </div>
+    <div class="s-body">
+      <div class="mini-grid">
+        <div class="mini-card"><div class="mini-label">NUT &lt; 1</div><div class="mini-val warm">Transfert rapide, économique mais incomplet (monotube)</div></div>
+        <div class="mini-card"><div class="mini-label">1 ≤ NUT ≤ 3</div><div class="mini-val">Compromis classique industriel</div></div>
+        <div class="mini-card"><div class="mini-label">NUT &gt; 5</div><div class="mini-val good">Transfert lent mais quasi-complet (plaques)</div></div>
+      </div>
+      <div class="conclusion-box"><strong>Choix de l'échangeur :</strong> Si l'on cherche un échange thermique maximal avec peu de contraintes de place, l'<strong>échangeur à plaques en contre-courant</strong> s'impose comme la solution la plus performante (ε ≈ 0,98). Si la priorité est la robustesse mécanique, la tolérance aux hautes pressions et le faible coût, l'<strong>échangeur monotubulaire</strong> reste pertinent pour des applications moins exigeantes.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ FOOTER ═══════════════════ -->
+<footer class="footer">
+  Rapport TP Transfert Thermique · INSAT CH 3ème année · 2025/2026<br>
+  Réalisé par : <strong>Yesser Ben Rhouma</strong> · Encadrement : Mme Sabrine Douiri
+</footer>
+
+<button class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Retour en haut">↑</button>
+
+<!-- ═══════════════════ SCRIPTS ═══════════════════ -->
+<script>
+// ── Toggle Section ──
+function toggleS(el){
+  el.classList.toggle('open');
+  el.nextElementSibling.classList.toggle('open');
+}
+
+// open initially-open ones already done via class
+
+// ── Tab switcher (generic) ──
+function switchTab(panelId, btn, group){
+  const groupSel = {
+    'mono':'#monotube',
+    'plaq':'#plaques',
+    'synth':'#comparaison'
+  }[group];
+  document.querySelectorAll(groupSel + ' .tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll(groupSel + ' .tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(panelId).classList.add('active');
+  // redraw if needed
+  if(panelId==='monoNut') drawMonoNut();
+  if(panelId==='monoU') drawMonoU();
+  if(panelId==='plaqNut') drawPlaqNut();
+  if(panelId==='plaqU') drawPlaqU();
+  if(panelId==='synthEps') drawSynthEps();
+  if(panelId==='synthNut') drawSynthNut();
+  if(panelId==='synthPhi') drawSynthPhi();
+}
+
+// ── Chart defaults ──
+const BLUE='#3b82f6', GREEN='#10b981', AMBER='#f59e0b', RED='#ef4444', PURPLE='#a855f7', CYAN='#06b6d4', ORANGE='#f97316';
+const HOT='#ef4444', COLD='#06b6d4';
+const textCol='rgba(148,163,184,0.85)';
+const gridCol='rgba(255,255,255,0.06)';
+const baseOpts = {
+  responsive:true, maintainAspectRatio:false,
+  plugins:{
+    legend:{display:true, position:'top', labels:{color:textCol, font:{family:'JetBrains Mono',size:11}, usePointStyle:true, padding:14}},
+    tooltip:{ backgroundColor:'rgba(10,22,40,0.95)', borderColor:'rgba(255,255,255,0.1)', borderWidth:1, titleColor:'#e2e8f0', bodyColor:'#94a3b8' }
+  },
+  scales:{
+    x:{ ticks:{color:textCol, maxTicksLimit:10}, grid:{color:gridCol}, title:{color:textCol} },
+    y:{ ticks:{color:textCol}, grid:{color:gridCol}, title:{color:textCol} }
+  }
+};
+function mkOpts(xLabel, yLabel, extra={}){
+  return {
+    ...baseOpts,
+    ...extra,
+    plugins:{...baseOpts.plugins, ...(extra.plugins||{})},
+    scales:{
+      x:{...baseOpts.scales.x, title:{display:true, text:xLabel, color:textCol}},
+      y:{...baseOpts.scales.y, title:{display:true, text:yLabel, color:textCol}},
+      ...(extra.scales||{})
+    }
+  };
+}
+const charts = {};
+function destroyChart(id){ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }
+
+// ══════════════════════ DATA ══════════════════════
+// Monotube — Contre-courant (3 essais)
+const monoCC = {
+  Tec:[50.325,50.425,50.625],
+  Tsc:[47.625,47.925,48.925],
+  Tef:[26.225,26.225,26.325],
+  Tsf:[31.325,31.525,30.325],
+  Qvf:[3.19e-5,3.66e-5,4.38e-5],
+  DTLM:[20.176,20.267,21.43],
+  Phi:[3056.00,2968.42,2480.77],
+  U:[504.89,488.22,385.87],
+  eps:[0.21,0.22,0.164],
+  NUT:[1.14,0.96,0.635]
+};
+// Monotube — Co-courant
+const monoCO = {
+  Tec:[50.3,50.4,50.8],
+  Tsc:[48.2,48.4,49.3],
+  Tef:[23.2,23.8,24.1],
+  Tsf:[32.4,31.6,30.8],
+  Qvf:[3.19e-5,3.55e-5,4.56e-5],
+  DTLM:[21.252,21.570,22.499],
+  Phi:[(4768.66+1232.89)/2,(4541.42+1163.32)/2,(3405.54+1283.78)/2],
+  U:[(4768.66+1232.89)/2/(0.3*21.252),(4541.42+1163.32)/2/(0.3*21.570),(3405.54+1283.78)/2/(0.3*22.499)],
+  eps:[0.34,0.293,0.25],
+  NUT:[1.053,0.886,0.543]
+};
+// Plaques — Co-courant
+const plaqCO = {
+  Tec:[46.625,46.925,47.425],
+  Tsc:[38.425,38.825,38.825],
+  Tef:[26.425,26.325,26.325],
+  Tsf:[37.425,37.325,36.925],
+  Qvf:[3.91e-5,3.95e-5,4.03e-5],
+  DTLM:[10.538,10.986,11.470],
+  Phi:[10597.46,10728.36,11215.50],
+  U:[3354.68,3259.37,3256.93],
+  eps:[0.554,0.533,0.502],
+  NUT:[6.20,5.95,5.84]
+};
+// Plaques — Contre-courant
+const plaqCC = {
+  Tec:[42.825,43.425,50.925],
+  Tsc:[34.525,35.130,47.425],
+  Tef:[26.325,26.325,26.525],
+  Tsf:[36.925,37.825,50.425],
+  Qvf:[3.25e-5,3.42e-5,4.39e-5],
+  DTLM:[5.66,6.98,7.50],
+  Phi:[10682.66,10847.01,6454.51],
+  U:[5101.56,4820.89,3801.26],
+  eps:[0.98,0.69,0.64],
+  NUT:[11.34,10.18,6.27]
+};
+
+// ══════════════════════ DTLM Interactive ══════════════════════
+let dtlmMode = 'contre';
+function setDtlmMode(m, btn){
+  dtlmMode = m;
+  btn.parentElement.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  drawDtlm();
+}
+['dtlmTec','dtlmTsc','dtlmTef','dtlmTsf'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', drawDtlm);
+});
+function drawDtlm(){
+  const Tec=parseFloat(document.getElementById('dtlmTec').value);
+  const Tsc=parseFloat(document.getElementById('dtlmTsc').value);
+  const Tef=parseFloat(document.getElementById('dtlmTef').value);
+  const Tsf=parseFloat(document.getElementById('dtlmTsf').value);
+  document.getElementById('dtlmTecv').textContent=Tec;
+  document.getElementById('dtlmTscv').textContent=Tsc;
+  document.getElementById('dtlmTefv').textContent=Tef;
+  document.getElementById('dtlmTsfv').textContent=Tsf;
+
+  const N = 50;
+  const xs = Array.from({length:N+1},(_,i)=>i/N);
+  // hot fluid: always goes from Tec at x=0 to Tsc at x=1
+  const Thot = xs.map(x => Tec + (Tsc-Tec)*x);
+  // cold fluid depends on mode
+  let Tcold;
+  if(dtlmMode==='co'){
+    Tcold = xs.map(x => Tef + (Tsf-Tef)*x);
+  } else {
+    // contre-courant : cold enters at x=1 (where hot exits), exits at x=0
+    Tcold = xs.map(x => Tsf + (Tef-Tsf)*x);
+  }
+
+  // Compute DTLM
+  let dt1, dt2;
+  if(dtlmMode==='co'){
+    dt1 = Tec - Tef; dt2 = Tsc - Tsf;
+  } else {
+    dt1 = Tec - Tsf; dt2 = Tsc - Tef;
+  }
+  let dtlm = NaN;
+  if(dt1>0 && dt2>0 && Math.abs(dt1-dt2)>1e-6){
+    dtlm = (dt1-dt2)/Math.log(dt1/dt2);
+  } else if(Math.abs(dt1-dt2)<=1e-6){
+    dtlm = dt1;
+  }
+
+  const modeLabel = dtlmMode==='co' ? 'Co-courant' : 'Contre-courant';
+  document.getElementById('dtlm-info').innerHTML =
+    `<strong>${modeLabel}</strong> &nbsp;|&nbsp; Δθ₁ = ${dt1.toFixed(2)} °C &nbsp;|&nbsp; Δθ₂ = ${dt2.toFixed(2)} °C &nbsp;|&nbsp; <strong>ΔT_LM = ${isNaN(dtlm)?'N/D':dtlm.toFixed(2)+' °C'}</strong>`;
+
+  destroyChart('cDtlm');
+  charts['cDtlm']=new Chart(document.getElementById('cDtlm'),{
+    type:'line',
+    data:{
+      labels: xs.map(x=>x.toFixed(2)),
+      datasets:[
+        {label:'Fluide chaud', data:Thot, borderColor:HOT, backgroundColor:'rgba(239,68,68,0.06)', fill:true, pointRadius:0, borderWidth:2.5, tension:0.1},
+        {label:'Fluide froid', data:Tcold, borderColor:COLD, backgroundColor:'rgba(6,182,212,0.06)', fill:true, pointRadius:0, borderWidth:2.5, tension:0.1, borderDash:[6,3]}
+      ]
+    },
+    options: mkOpts('Position relative dans l\'échangeur (x/L)','Température (°C)',{
+      scales:{y:{...baseOpts.scales.y,min:15,max:55,title:{display:true,text:'Température (°C)',color:textCol}}}
+    })
+  });
+}
+drawDtlm();
+
+// ══════════════════════ Mono Profile (temperature along length) ══════════════════════
+let monoMode = 'contre';
+function setMonoMode(m, btn){
+  monoMode = m;
+  btn.parentElement.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  drawMonoProfile();
+}
+function drawMonoProfile(){
+  const essai = parseInt(document.getElementById('monoEssai').value)-1;
+  const data = monoMode==='co' ? monoCO : monoCC;
+  const Tec=data.Tec[essai], Tsc=data.Tsc[essai], Tef=data.Tef[essai], Tsf=data.Tsf[essai];
+  const N=40;
+  const xs = Array.from({length:N+1},(_,i)=>i/N);
+  // realistic exponential approach
+  const Thot = xs.map(x => Tsc + (Tec-Tsc)*Math.exp(-2.5*x));
+  let Tcold;
+  if(monoMode==='co'){
+    Tcold = xs.map(x => Tsf - (Tsf-Tef)*Math.exp(-2.5*x));
+  } else {
+    // cold enters at x=1, exits at x=0
+    Tcold = xs.map(x => Tef + (Tsf-Tef)*Math.exp(-2.5*(1-x)));
+  }
+  document.getElementById('mono-info').innerHTML =
+    `<strong>${monoMode==='co'?'Co-courant':'Contre-courant'} — Essai ${essai+1}</strong> &nbsp;|&nbsp; ΔT_LM = ${data.DTLM[essai].toFixed(2)} °C &nbsp;|&nbsp; U = ${data.U[essai].toFixed(1)} W/m²·K &nbsp;|&nbsp; ε = ${data.eps[essai].toFixed(3)}`;
+  destroyChart('cMonoProfile');
+  charts['cMonoProfile']=new Chart(document.getElementById('cMonoProfile'),{
+    type:'line',
+    data:{
+      labels: xs.map(x=>(x*2.3).toFixed(2)),
+      datasets:[
+        {label:'Fluide chaud', data:Thot, borderColor:HOT, backgroundColor:'rgba(239,68,68,0.07)', fill:true, pointRadius:0, borderWidth:2.5, tension:0.3},
+        {label:'Fluide froid', data:Tcold, borderColor:COLD, backgroundColor:'rgba(6,182,212,0.07)', fill:true, pointRadius:0, borderWidth:2.5, tension:0.3, borderDash:[6,3]}
+      ]
+    },
+    options: mkOpts('Position le long du tube (m)','Température (°C)')
+  });
+}
+drawMonoProfile();
+
+// ══════════════════════ Mono first temp chart (data points) ══════════════════════
+(function drawMonoCCTemp(){
+  const labels=['Essai 1','Essai 2','Essai 3'];
+  destroyChart('cMonoCCTemp');
+  charts['cMonoCCTemp']=new Chart(document.getElementById('cMonoCCTemp'),{
+    type:'bar',
+    data:{
+      labels,
+      datasets:[
+        {label:'T_ec', data:monoCC.Tec, backgroundColor:'rgba(239,68,68,0.7)', borderColor:HOT, borderWidth:1, borderRadius:4},
+        {label:'T_sc', data:monoCC.Tsc, backgroundColor:'rgba(249,115,22,0.7)', borderColor:ORANGE, borderWidth:1, borderRadius:4},
+        {label:'T_ef', data:monoCC.Tef, backgroundColor:'rgba(6,182,212,0.7)', borderColor:COLD, borderWidth:1, borderRadius:4},
+        {label:'T_sf', data:monoCC.Tsf, backgroundColor:'rgba(59,130,246,0.7)', borderColor:BLUE, borderWidth:1, borderRadius:4}
+      ]
+    },
+    options: mkOpts('Essais','Température (°C)',{
+      scales:{y:{...baseOpts.scales.y,min:20,max:55,title:{display:true,text:'Température (°C)',color:textCol}}}
+    })
+  });
+})();
+
+// ══════════════════════ Mono performance (eps, NUT, U vs Qvf) ══════════════════════
+function drawMonoEps(){
+  const labels = ['Q_V1','Q_V2','Q_V3'];
+  destroyChart('cMonoEps');
+  charts['cMonoEps']=new Chart(document.getElementById('cMonoEps'),{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {label:'Contre-courant', data:monoCC.eps, borderColor:PURPLE, backgroundColor:'rgba(168,85,247,0.08)', fill:true, pointRadius:5, borderWidth:2.5, tension:0.2},
+        {label:'Co-courant',     data:monoCO.eps, borderColor:AMBER,  backgroundColor:'rgba(245,158,11,0.08)', fill:true, pointRadius:5, borderWidth:2.5, tension:0.2, borderDash:[6,3]}
+      ]
+    },
+    options: mkOpts('Débit Q_Vf croissant →','Efficacité ε',{
+      scales:{y:{...baseOpts.scales.y,min:0,max:0.5,title:{display:true,text:'Efficacité ε',color:textCol}}}
+    })
+  });
+}
+function drawMonoNut(){
+  const labels = ['Q_V1','Q_V2','Q_V3'];
+  destroyChart('cMonoNut');
+  charts['cMonoNut']=new Chart(document.getElementById('cMonoNut'),{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {label:'Contre-courant', data:monoCC.NUT, borderColor:PURPLE, backgroundColor:'rgba(168,85,247,0.08)', fill:true, pointRadius:5, borderWidth:2.5, tension:0.2},
+        {label:'Co-courant',     data:monoCO.NUT, borderColor:AMBER,  backgroundColor:'rgba(245,158,11,0.08)', fill:true, pointRadius:5, borderWidth:2.5, tension:0.2, borderDash:[6,3]}
+      ]
+    },
+    options: mkOpts('Débit Q_Vf croissant →','NUT',{
+      scales:{y:{...baseOpts.scales.y,min:0,max:1.5,title:{display:true,text:'NUT',color:textCol}}}
+    })
+  });
+}
+function drawMonoU(){
+  const labels = ['Q_V1','Q_V2','Q_V3'];
+  destroyChart('cMonoU');
+  charts['cMonoU']=new Chart(document.getElementById('cMonoU'),{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {label:'Contre-courant', data:monoCC.U, borderColor:PURPLE, backgroundColor:'rgba(168,85,247,0.08)', fill:true, pointRadius:5, borderWidth:2.5, tension:0.2},
+        {label:'Co-courant',     data:monoCO.U, borderColor:AMBER,  backgroundColor:'rgba(245,158,11,0.08)', fill:true, pointRadius:5, borderWidth:2.5, tension:0.2, borderDash:[6,3]}
+      ]
+    },
+    options: mkOpts('Débit Q_Vf croissant →','U (W/m²·K)')
+  });
+}
+drawMonoEps();
+
+// ══════════════════════ Plaques Profile ══════════════════════
+let plaqMode = 'contre';
+function setPlaqMode(m, btn){
+  plaqMode = m;
+  btn.parentElement.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  drawPlaqProfile();
+}
+function drawPlaqProfile(){
+  const essai = parseInt(document.getElementById('plaqEssai').value)-1;
+  const data = plaqMode==='co' ? plaqCO : plaqCC;
+  const Tec=data.Tec[essai], Tsc=data.Tsc[essai], Tef=data.Tef[essai], Tsf=data.Tsf[essai];
+  const N=40;
+  const xs = Array.from({length:N+1},(_,i)=>i/N);
+  // for plate exchangers transitions are sharper (more uniform U·dA), use steeper exponential
+  const Thot = xs.map(x => Tsc + (Tec-Tsc)*Math.exp(-4*x));
+  let Tcold;
+  if(plaqMode==='co'){
+    Tcold = xs.map(x => Tsf - (Tsf-Tef)*Math.exp(-4*x));
+  } else {
+    Tcold = xs.map(x => Tef + (Tsf-Tef)*Math.exp(-4*(1-x)));
+  }
+  document.getElementById('plaq-info').innerHTML =
+    `<strong>${plaqMode==='co'?'Co-courant':'Contre-courant'} — Essai ${essai+1}</strong> &nbsp;|&nbsp; ΔT_LM = ${data.DTLM[essai].toFixed(2)} °C &nbsp;|&nbsp; U = ${data.U[essai].toFixed(0)} W/m²·K &nbsp;|&nbsp; ε = ${data.eps[essai].toFixed(3)} &nbsp;|&nbsp; NUT = ${data.NUT[essai].toFixed(2)}`;
+  destroyChart('cPlaqProfile');
+  charts['cPlaqProfile']=new Chart(document.getElementById('cPlaqProfile'),{
+    type:'line',
+    data:{
+      labels: xs.map(x=>x.toFixed(2)),
+      datasets:[
+        {label:'Fluide chaud', data:Thot, borderColor:HOT, backgroundColor:'rgba(239,68,68,0.07)', fill:true, pointRadius:0, borderWidth:2.5, tension:0.3},
+        {label:'Fluide froid', data:Tcold, borderColor:COLD, backgroundColor:'rgba(6,182,212,0.07)', fill:true, pointRadius:0, borderWidth:2.5, tension:0.3, borderDash:[6,3]}
+      ]
+    },
+    options: mkOpts('Position relative dans l\'échangeur (x/L)','Température (°C)')
+  });
+}
+drawPlaqProfile();
+
+// ══════════════════════ Plaques performance ══════════════════════
+function drawPlaqEps(){
+  const labels = ['Q_V1','Q_V2','Q_V3'];
+  destroyChart('cPlaqEps');
+  charts['cPlaqEps']=new Chart(document.getElementById('cPlaqEps'),{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {label:'Contre-courant', data:plaqCC.eps, borderColor:PURPLE, backgroundColor:'rgba(168,85,247,0.08)', fill:true, pointRadius:5, borderWidth:2.5, tension:0.2},
+        {label:'Co-courant',     data:plaqCO.eps, borderColor:AMBER,  backgroundColor:'rgba(245,158,11,0.08)', fill:true, pointRadius:5, borderWidth:2.5, tension:0.2, borderDash:[6,3]}
+      ]
+    },
+    options: mkOpts('Débit Q_Vf croissant →','Efficacité ε',{
+      scales:{y:{...baseOpts.scales.y,min:0.4,max:1.05,title:{display:true,text:'Efficacité ε',color:textCol}}}
+    })
+  });
+}
+function drawPlaqNut(){
+  const labels = ['Q_V1','Q_V2','Q_V3'];
+  destroyChart('cPlaqNut');
+  charts['cPlaqNut']=new Chart(document.getElementById('cPlaqNut'),{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {label:'Contre-courant', data:plaqCC.NUT, borderColor:PURPLE, backgroundColor:'rgba(168,85,247,0.08)', fill:true, pointRadius:5, borderWidth:2.5, tension:0.2},
+        {label:'Co-courant',     data:plaqCO.NUT, borderColor:AMBER,  backgroundColor:'rgba(245,158,11,0.08)', fill:true, pointRadius:5, borderWidth:2.5, tension:0.2, borderDash:[6,3]}
+      ]
+    },
+    options: mkOpts('Débit Q_Vf croissant →','NUT',{
+      scales:{y:{...baseOpts.scales.y,min:0,max:13,title:{display:true,text:'NUT',color:textCol}}}
+    })
+  });
+}
+function drawPlaqU(){
+  const labels = ['Q_V1','Q_V2','Q_V3'];
+  destroyChart('cPlaqU');
+  charts['cPlaqU']=new Chart(document.getElementById('cPlaqU'),{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {label:'Contre-courant', data:plaqCC.U, borderColor:PURPLE, backgroundColor:'rgba(168,85,247,0.08)', fill:true, pointRadius:5, borderWidth:2.5, tension:0.2},
+        {label:'Co-courant',     data:plaqCO.U, borderColor:AMBER,  backgroundColor:'rgba(245,158,11,0.08)', fill:true, pointRadius:5, borderWidth:2.5, tension:0.2, borderDash:[6,3]}
+      ]
+    },
+    options: mkOpts('Débit Q_Vf croissant →','U (W/m²·K)')
+  });
+}
+drawPlaqEps();
+
+// ══════════════════════ Synthesis comparison ══════════════════════
+function mean(arr){return arr.reduce((a,b)=>a+b,0)/arr.length;}
+const synthLabels = ['Mono CC','Mono CO','Plaques CO','Plaques CC'];
+const synthColors = ['rgba(168,85,247,0.7)','rgba(245,158,11,0.7)','rgba(16,185,129,0.7)','rgba(59,130,246,0.7)'];
+const synthBorder = [PURPLE, AMBER, GREEN, BLUE];
+
+function drawSynthU(){
+  const data = [mean(monoCC.U), mean(monoCO.U), mean(plaqCO.U), mean(plaqCC.U)];
+  destroyChart('cSynthU');
+  charts['cSynthU']=new Chart(document.getElementById('cSynthU'),{
+    type:'bar',
+    data:{
+      labels:synthLabels,
+      datasets:[{label:'U moyen (W/m²·K)', data, backgroundColor:synthColors, borderColor:synthBorder, borderWidth:2, borderRadius:6}]
+    },
+    options:{
+      ...mkOpts('Configuration','U (W/m²·K)'),
+      plugins:{...baseOpts.plugins, legend:{display:false}}
+    }
+  });
+}
+function drawSynthEps(){
+  const data = [mean(monoCC.eps), mean(monoCO.eps), mean(plaqCO.eps), mean(plaqCC.eps)];
+  destroyChart('cSynthEps');
+  charts['cSynthEps']=new Chart(document.getElementById('cSynthEps'),{
+    type:'bar',
+    data:{
+      labels:synthLabels,
+      datasets:[{label:'ε moyen', data, backgroundColor:synthColors, borderColor:synthBorder, borderWidth:2, borderRadius:6}]
+    },
+    options:{
+      ...mkOpts('Configuration','Efficacité ε'),
+      plugins:{...baseOpts.plugins, legend:{display:false}},
+      scales:{...mkOpts('','').scales, y:{...baseOpts.scales.y,min:0,max:1,title:{display:true,text:'Efficacité ε',color:textCol}}}
+    }
+  });
+}
+function drawSynthNut(){
+  const data = [mean(monoCC.NUT), mean(monoCO.NUT), mean(plaqCO.NUT), mean(plaqCC.NUT)];
+  destroyChart('cSynthNut');
+  charts['cSynthNut']=new Chart(document.getElementById('cSynthNut'),{
+    type:'bar',
+    data:{
+      labels:synthLabels,
+      datasets:[{label:'NUT moyen', data, backgroundColor:synthColors, borderColor:synthBorder, borderWidth:2, borderRadius:6}]
+    },
+    options:{
+      ...mkOpts('Configuration','NUT'),
+      plugins:{...baseOpts.plugins, legend:{display:false}}
+    }
+  });
+}
+function drawSynthPhi(){
+  const data = [mean(monoCC.Phi), mean(monoCO.Phi), mean(plaqCO.Phi), mean(plaqCC.Phi)];
+  destroyChart('cSynthPhi');
+  charts['cSynthPhi']=new Chart(document.getElementById('cSynthPhi'),{
+    type:'bar',
+    data:{
+      labels:synthLabels,
+      datasets:[{label:'Φ moyen (W)', data, backgroundColor:synthColors, borderColor:synthBorder, borderWidth:2, borderRadius:6}]
+    },
+    options:{
+      ...mkOpts('Configuration','Puissance moyenne Φ (W)'),
+      plugins:{...baseOpts.plugins, legend:{display:false}}
+    }
+  });
+}
+drawSynthU();
+
+</script>
+
+</body>
+</html>
